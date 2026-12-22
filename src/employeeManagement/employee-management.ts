@@ -6,25 +6,16 @@ import "./components/employee-form";
 @customElement("employee-management")
 export class EmployeeManagement extends LitElement {
   static styles = css`
-    :host {
-      overflow: auto;
-      width: 100vw;
+  
+    .employee-page {
+      overflow: hidden;
+      max-width: 100dvw;
       border: 1px solid #ddd;
       border-radius: 8px;
       padding: 10px 0px 0px 10px;
     }
 
-    @media (max-width: 992px) {
-      .employee-formfields {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
 
-    @media (max-width: 576px) {
-      .employee-formfields {
-        grid-template-columns: 1fr;
-      }
-    }
   `;
 
   @state()
@@ -73,17 +64,20 @@ export class EmployeeManagement extends LitElement {
   render() {
     return html`
       <h2>Employee Management</h2>
-      <employee-form
+      <div class="employee-page">
+
+        <employee-form
         @handle-submit=${this.handleSubmit}
         .selectedEmployee=${this.selectedEmployee}
         .editIndex=${this.editIndex}
-      ></employee-form>
-      <hr />
-      <employee-list
+        ></employee-form>
+        <hr />
+        <employee-list
         .employees=${this.employees}
         @edit-employee=${this.handleEdit}
         @delete-employee=${this.deleteEmployee}
-      ></employee-list>
+        ></employee-list>
+      </div>
     `;
   }
 }

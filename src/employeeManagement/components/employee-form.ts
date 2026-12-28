@@ -1,6 +1,6 @@
 import { css, html, LitElement } from "lit";
 import type { Employee } from "../models/employee";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import "../../components/common/form-input";
 @customElement("employee-form")
 export class EmployeeForm extends LitElement {
@@ -9,6 +9,14 @@ export class EmployeeForm extends LitElement {
 
   @property({ type: Object })
   selectedEmployee: Employee | null = null;
+
+  @state()
+  formErrors = {
+    name: false,
+    designation: false,
+    department: false,
+    email: false,
+  };
 
   static styles = css`
     .employee-form,
@@ -70,26 +78,35 @@ export class EmployeeForm extends LitElement {
   handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
-    const nameInput = form.querySelector(
-      'form-input[name="name"]',
-    ) as HTMLElement & { value: string };
 
-    const departmentInput = form.querySelector(
-      'form-input[name="department"]',
-    ) as HTMLElement & { value: string };
+    const getInput = (name: string) => {
+      return form.querySelector(`form-input[name=${name}]`) as HTMLElement & {
+        value: string;
+      };
+    };
 
-    const designationInput = form.querySelector(
-      'form-input[name="designation"]',
-    ) as HTMLElement & { value: string };
+    const nameInput = getInput("name")?.value;
 
-    const emailInput = form.querySelector(
-      'form-input[name="email"]',
-    ) as HTMLElement & { value: string };
+    const departmentInput = getInput("department")?.value;
+
+    const designationInput = getInput("designation")?.value;
+
+    const emailInput = getInput("email")?.value;
+    this.formErrors = {
+      name: !nameInput,
+      department: !departmentInput,
+      designation: !designationInput,
+      email: !emailInput,
+    };
+
+    if (Object.values(this.formErrors)?.includes(true)) {
+      return;
+    }
     const employee: Employee = {
-      name: nameInput.value,
-      department: departmentInput.value,
-      designation: designationInput.value,
-      email: emailInput.value,
+      name: nameInput,
+      department: departmentInput,
+      designation: designationInput,
+      email: emailInput,
     };
 
     this.dispatchEvent(
@@ -99,10 +116,31 @@ export class EmployeeForm extends LitElement {
         cancelable: true,
       }),
     );
+    this.formErrors = {
+      name: false,
+      department: false,
+      designation: false,
+      email: false,
+    };
 
     form.reset();
   }
+  handleReset(event: MouseEvent) {
+    this.editIndex = null;
+    this.formErrors = {
+      name: false,
+      department: false,
+      designation: false,
+      email: false,
+    };
+    this.selectedEmployee = null;
+    const form = (event.currentTarget as HTMLElement).closest("form");
+    if (!form) return;
 
+    form.querySelectorAll("form-input").forEach((input) => {
+      (input as HTMLElement & { value: string }).value = "";
+    });
+  }
   render() {
     return html`
       <h2>Employee Form</h2>
@@ -118,6 +156,7 @@ export class EmployeeForm extends LitElement {
               .value=${this.selectedEmployee?.name ?? ""}
               labelClass="labelCSS"
               inputClass="inputCSS"
+              .error=${this.formErrors.name ? "Name is required" : ""}
             ></form-input>
 
             <form-input
@@ -129,6 +168,9 @@ export class EmployeeForm extends LitElement {
               .value=${this.selectedEmployee?.department ?? ""}
               labelClass="labelCSS"
               inputClass="inputCSS"
+              .error=${this.formErrors.department
+                ? "Department is required"
+                : ""}
             ></form-input>
 
             <form-input
@@ -140,6 +182,9 @@ export class EmployeeForm extends LitElement {
               .value=${this.selectedEmployee?.designation ?? ""}
               labelClass="labelCSS"
               inputClass="inputCSS"
+              .error=${this.formErrors.designation
+                ? "Designation is required"
+                : ""}
             ></form-input>
             <form-input
               .label=${"Email"}
@@ -150,16 +195,13 @@ export class EmployeeForm extends LitElement {
               .value=${this.selectedEmployee?.email ?? ""}
               labelClass="labelCSS"
               inputClass="inputCSS"
+              .error=${this.formErrors.email ? "Email is required" : ""}
             ></form-input>
           </div>
           <button type="submit" class="save-btn">
             ${this.editIndex != null ? html`Update` : html`Save`}
           </button>
-          <button
-            type="reset"
-            class="clear-btn"
-            @click=${() => (this.editIndex = null)}
-          >
+          <button type="reset" class="clear-btn" @click=${this.handleReset}>
             Clear
           </button>
         </form>

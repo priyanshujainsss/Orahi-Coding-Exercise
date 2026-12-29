@@ -1,13 +1,18 @@
 import { LitElement, css, html } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import type { Employee } from "../models/employee";
 import "../../components/common/custom-button";
-
+import "../../components/common/delete-confirmation";
 @customElement("employee-list")
 export class EmployeeList extends LitElement {
   @property({ type: Array })
   employees: Employee[] = [];
 
+  @state()
+  deleteOpen = false;
+
+  @state()
+  deleteIndex: number | null = null;
   static styles = css`
     :host {
       display: block;
@@ -57,7 +62,6 @@ export class EmployeeList extends LitElement {
       box-sizing: border-box;
       overflow-wrap: anywhere;
     }
-
 
     .name-column {
       flex: 1.3;
@@ -127,15 +131,23 @@ export class EmployeeList extends LitElement {
   }
 
   deleteEmployee(index: number) {
+    this.deleteOpen = true;
+    this.deleteIndex = index;
+  }
+  cancelDelete() {
+    this.deleteOpen = false;
+    this.deleteIndex = null;
+  }
+  confirmDelete() {
     this.dispatchEvent(
       new CustomEvent("delete-employee", {
-        detail: index,
+        detail: this.deleteIndex,
         bubbles: true,
         composed: true,
       }),
     );
+    this.cancelDelete();
   }
-
   render() {
     return html`
       <h3>Employee List</h3>
@@ -208,6 +220,13 @@ export class EmployeeList extends LitElement {
               </div>
             </div>
           `}
+
+      <delete-confirmation
+        .open=${this.deleteOpen}
+        @cancel-delete=${this.cancelDelete}
+        @confirm-delete=${this.confirmDelete}
+      >
+      </delete-confirmation>
     `;
   }
 }
